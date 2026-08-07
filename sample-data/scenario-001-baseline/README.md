@@ -143,12 +143,10 @@ APPROVED TECHNOLOGY / FINANCE MAPPING
 
 ### Product Package Definition
 
-Planned location:
+#### Product Source
 
-```text
-product-source/
-└── Halcyon_Cruises_Product_Package_Definition_v1.0.docx
-```
+- [View PDF](./product-source/Halcyon_Cruises_Product_Package_Definition_v1.0.pdf)
+- [Download editable Word source](./product-source/Halcyon_Cruises_Product_Package_Definition_v1.0.docx)
 
 This document is designed for leadership and business review.
 
@@ -165,12 +163,8 @@ It visually explains:
 
 ### Technology / Finance Implementation Mapping
 
-Planned location:
-
-```text
-technology-source/
-└── Halcyon_Cruises_Technology_Finance_Implementation_Mapping_v1.0.docx
-```
+- [View PDF](./technology-source/Halcyon_Cruises_Technology_Finance_Implementation_Mapping_v1.0.pdf)
+- [Download editable Word source](./technology-source/Halcyon_Cruises_Technology_Finance_Implementation_Mapping_v1.0.docx)
 
 This document translates the approved package program into human-readable implementation mappings.
 
@@ -193,18 +187,18 @@ Scenario 001 must preserve the current approved package rules.
 
 ### Package Pricing
 
-| Package | Pre-cruise | Onboard |
-|---|---:|---:|
-| Anchor | $60 per guest per day | $65 per guest per day |
+| Package |            Pre-cruise |               Onboard |
+| ------- | --------------------: | --------------------: |
+| Anchor  | $60 per guest per day | $65 per guest per day |
 | Horizon | $90 per guest per day | $95 per guest per day |
 
 ### Upgrade Pricing
 
-| Starting State | Upgrade Channel | Expected Upgrade |
-|---|---|---:|
-| Anchor purchased pre-cruise at $60/day | Upgrade to Horizon pre-cruise | $30/day |
-| Anchor purchased onboard at $65/day | Upgrade to Horizon onboard | $30/day |
-| Anchor purchased pre-cruise at $60/day | Upgrade to Horizon onboard | $35/day |
+| Starting State                         | Upgrade Channel               | Expected Upgrade |
+| -------------------------------------- | ----------------------------- | ---------------: |
+| Anchor purchased pre-cruise at $60/day | Upgrade to Horizon pre-cruise |          $30/day |
+| Anchor purchased onboard at $65/day    | Upgrade to Horizon onboard    |          $30/day |
+| Anchor purchased pre-cruise at $60/day | Upgrade to Horizon onboard    |          $35/day |
 
 The baseline must retain **purchase-channel and upgrade-channel context**. Package identity alone is not enough to determine the expected upgrade amount.
 
