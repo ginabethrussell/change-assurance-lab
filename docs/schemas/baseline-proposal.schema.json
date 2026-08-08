@@ -1,0 +1,1105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/change-assurance-lab/schemas/baseline-proposal.schema.json",
+  "title": "Change Assurance Lab Baseline Proposal",
+  "description": "Schema for an AI-assisted, human-reviewable proposal that normalizes authoritative business and implementation sources into candidate expected-state entities. A document conforming to this schema is a proposal, not an approved Expected State.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "proposalId",
+    "proposalType",
+    "scenarioId",
+    "proposalStatus",
+    "sourceArtifacts",
+    "entities",
+    "sourceReferences",
+    "extractionIssues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "proposalId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "proposalType": {
+      "const": "baseline"
+    },
+    "scenarioId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposalStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "extraction_complete",
+        "requires_review"
+      ]
+    },
+    "intendedExpectedStateVersion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional intended version label for the expected state that could be created after human review. This does not imply approval."
+    },
+    "extractionMetadata": {
+      "$ref": "#/$defs/extractionMetadata"
+    },
+    "sourceArtifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sourceArtifact"
+      }
+    },
+    "entities": {
+      "$ref": "#/$defs/entities"
+    },
+    "sourceReferences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceReference"
+      }
+    },
+    "extractionIssues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/extractionIssue"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "extractionStatus": {
+      "type": "string",
+      "enum": [
+        "extracted",
+        "ambiguous",
+        "missing",
+        "conflicting",
+        "clarification_required"
+      ],
+      "description": "Proposal-stage extraction state. 'extracted' means the proposed entity is directly supported; other values require reviewer attention and should be explained in extractionIssues."
+    },
+    "scalarValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expectedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Stable machine-readable value key, such as quantity_limit or entitlement_code."
+        },
+        "value": {
+          "$ref": "#/$defs/scalarValue"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional unit, such as beverage, meal, device, currency_amount, or percent."
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional measurement basis, such as per_day, per_voyage, per_item, or concurrent."
+        },
+        "currencyCode": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 4217 code when explicitly supported by a source; null may be used when a monetary amount is known but the source does not establish the currency."
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "moneyValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "basis"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "currencyCode": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Examples: per_day, per_voyage, per_transaction, flat."
+        }
+      }
+    },
+    "effectivePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "voyageLengthDays": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "applicabilityScope": {
+      "type": "object",
+      "description": "Only source-supported constraints should be populated. Omitted dimensions are not assumptions.",
+      "additionalProperties": false,
+      "properties": {
+        "guestClassifications": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Examples: adult, minor, all."
+        },
+        "purchaseChannels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "shipClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "shipIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "currencyCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        },
+        "transactionTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "targetSystemDefinitionIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "voyageLengthDays": {
+          "$ref": "#/$defs/voyageLengthDays"
+        },
+        "effectivePeriod": {
+          "$ref": "#/$defs/effectivePeriod"
+        }
+      }
+    },
+    "sourceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "documentId",
+        "title",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "documentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "effectiveDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "business_intent",
+            "implementation_mapping",
+            "supporting"
+          ]
+        }
+      }
+    },
+    "entityTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityType",
+        "entityId"
+      ],
+      "properties": {
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "package_definition",
+            "package_offering",
+            "package_component",
+            "entitlement_definition",
+            "entitlement_instance",
+            "component_allocation",
+            "system_definition",
+            "system_expectation",
+            "upgrade_rule",
+            "upgrade_component_delta"
+          ]
+        },
+        "entityId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldPaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^/.*",
+            "description": "JSON Pointer path relative to the targeted entity."
+          }
+        }
+      }
+    },
+    "sourceLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "row": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "other": {
+          "type": "string"
+        }
+      }
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expression": {
+          "type": "string"
+        },
+        "inputEntityIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceArtifactId",
+        "target",
+        "locator",
+        "extractionMethod"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sourceArtifactId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target": {
+          "$ref": "#/$defs/entityTarget"
+        },
+        "locator": {
+          "$ref": "#/$defs/sourceLocator"
+        },
+        "extractionMethod": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "derived"
+          ]
+        },
+        "sourceValue": {
+          "type": "string",
+          "description": "Optional compact representation of the source value, not a replacement for the source artifact."
+        },
+        "derivation": {
+          "$ref": "#/$defs/derivation"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "extractionMethod": {
+                "const": "derived"
+              }
+            },
+            "required": [
+              "extractionMethod"
+            ]
+          },
+          "then": {
+            "required": [
+              "derivation"
+            ]
+          }
+        }
+      ]
+    },
+    "extractionIssueTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityType"
+      ],
+      "properties": {
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "package_definition",
+            "package_offering",
+            "package_component",
+            "entitlement_definition",
+            "entitlement_instance",
+            "component_allocation",
+            "system_definition",
+            "system_expectation",
+            "upgrade_rule",
+            "upgrade_component_delta"
+          ]
+        },
+        "entityId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fieldPath": {
+          "type": "string",
+          "pattern": "^/.*"
+        }
+      }
+    },
+    "extractionIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "issueType",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "issueType": {
+          "type": "string",
+          "enum": [
+            "ambiguous",
+            "missing",
+            "conflicting",
+            "clarification_required"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/extractionIssueTarget"
+        },
+        "sourceReferenceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "requestedClarification": {
+          "type": "string"
+        }
+      }
+    },
+    "subjectReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityType",
+        "entityId"
+      ],
+      "properties": {
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "package_offering",
+            "package_component",
+            "entitlement_instance",
+            "component_allocation",
+            "upgrade_rule",
+            "upgrade_component_delta"
+          ]
+        },
+        "entityId": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "packageDefinition": {
+      "type": "object",
+      "description": "Stable business identity of a package.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tier": {
+          "type": "string"
+        },
+        "expectedValues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedValue"
+          }
+        }
+      }
+    },
+    "packageOffering": {
+      "type": "object",
+      "description": "Sellable/configured form of a package under defined commercial conditions.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "packageDefinitionId",
+        "name",
+        "purchaseChannel"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "packageDefinitionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packageCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channelCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "purchaseChannel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sellingPrice": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "cost": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "description": {
+          "type": "string"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        },
+        "expectedValues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedValue"
+          }
+        }
+      }
+    },
+    "packageComponent": {
+      "type": "object",
+      "description": "Package-level component membership. An included component may resolve to one or more entitlement definitions.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "packageDefinitionId",
+        "componentKey",
+        "name",
+        "inclusionStatus",
+        "entitlementDefinitionIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "packageDefinitionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "componentKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Stable component key used to align the same component across offerings/upgrades."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inclusionStatus": {
+          "type": "string",
+          "enum": [
+            "included",
+            "excluded"
+          ],
+          "description": "Allows an explicitly excluded component to remain represented when authoritative financial mappings contain zero values for that component."
+        },
+        "entitlementDefinitionIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "entitlementDefinition": {
+      "type": "object",
+      "description": "Stable business identity of a benefit.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "name",
+        "category"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guestClassification": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "entitlementInstance": {
+      "type": "object",
+      "description": "Configured form of an entitlement under source-supported applicability. It is intentionally not tied to a Package Offering unless the source establishes channel-specific behavior.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "entitlementDefinitionId",
+        "packageComponentId",
+        "versionName"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "entitlementDefinitionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "packageComponentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "versionName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedValues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedValue"
+          }
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        }
+      }
+    },
+    "componentAllocation": {
+      "type": "object",
+      "description": "Offering-specific financial allocation for a package component.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "packageOfferingId",
+        "packageComponentId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "packageOfferingId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "packageComponentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sellingPriceAllocation": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "costAllocation": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        }
+      }
+    },
+    "systemDefinition": {
+      "type": "object",
+      "description": "Stable identity of an application/platform in which an expectation can be observed.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemType": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "systemExpectation": {
+      "type": "object",
+      "description": "Application-specific representation of an approved expected-state subject.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "subject",
+        "systemDefinitionId",
+        "expectedValues"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "subject": {
+          "$ref": "#/$defs/subjectReference"
+        },
+        "systemDefinitionId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null is permitted in a proposal when the implementation source provides technical identifiers but does not identify the target system; the record should then be flagged for review."
+        },
+        "expectedValues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/expectedValue"
+          }
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        }
+      }
+    },
+    "upgradeRule": {
+      "type": "object",
+      "description": "Approved transition between an exact source offering and target offering.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "sourceOfferingId",
+        "targetOfferingId",
+        "sourceAcquisitionChannel",
+        "upgradeChannel"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "upgradeCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceOfferingId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "targetOfferingId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sourceAcquisitionChannel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upgradeChannel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sellingDelta": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "costDelta": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        },
+        "expectedValues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedValue"
+          }
+        }
+      }
+    },
+    "upgradeComponentDelta": {
+      "type": "object",
+      "description": "Approved component-level financial change for an Upgrade Rule. Explicit zero deltas are valid and must not be treated as absence.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extractionStatus",
+        "upgradeRuleId",
+        "componentKey",
+        "sourcePackageComponentId",
+        "targetPackageComponentId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "extractionStatus": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "upgradeRuleId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "componentKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "sourcePackageComponentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "targetPackageComponentId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sellingDelta": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "costDelta": {
+          "$ref": "#/$defs/moneyValue"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicabilityScope"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packageDefinitions",
+        "packageOfferings",
+        "packageComponents",
+        "entitlementDefinitions",
+        "entitlementInstances",
+        "componentAllocations",
+        "systemDefinitions",
+        "systemExpectations",
+        "upgradeRules",
+        "upgradeComponentDeltas"
+      ],
+      "properties": {
+        "packageDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/packageDefinition"
+          }
+        },
+        "packageOfferings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/packageOffering"
+          }
+        },
+        "packageComponents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/packageComponent"
+          }
+        },
+        "entitlementDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entitlementDefinition"
+          }
+        },
+        "entitlementInstances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entitlementInstance"
+          }
+        },
+        "componentAllocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/componentAllocation"
+          }
+        },
+        "systemDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/systemDefinition"
+          }
+        },
+        "systemExpectations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/systemExpectation"
+          }
+        },
+        "upgradeRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/upgradeRule"
+          }
+        },
+        "upgradeComponentDeltas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/upgradeComponentDelta"
+          }
+        }
+      }
+    },
+    "extractionMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extractionRunId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
