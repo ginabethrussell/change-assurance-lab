@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This worked example tests the Change Assurance Lab conceptual data model against a representative entitlement that is **shared across guest types**.
+This worked example tests the Change Assurance Lab conceptual data model against a representative entitlement that is **shared across guest classifications**.
 
-The goal is to confirm that the model does not create unnecessary Adult and Minor entitlement definitions when the approved source establishes one common entitlement for both guest classifications.
+The goal is to confirm that the model does not create unnecessary Adult and Minor entitlement definitions when the approved source establishes one common entitlement for all guest classifications.
 
 This example uses:
 
@@ -17,7 +17,7 @@ The example tests whether the current model can represent:
 - one configured Entitlement Instance,
 - one financial Component Allocation,
 - one technical System Expectation,
-- and guest applicability that includes both Adult and Minor guests.
+- and guest applicability that includes all guests.
 
 ---
 
@@ -32,9 +32,9 @@ The example tests whether the current model can represent:
 
 Relevant business rule:
 
-The Anchor package includes Wi-Fi for **one device concurrently**.
+The Anchor package includes Wi-Fi for **one device per eligible guest**.
 
-The Wi-Fi benefit does not vary by guest type in the Product definition.
+The Wi-Fi benefit does not vary by guest classification in the Product definition.
 
 ### Technology / Finance Implementation Mapping
 
@@ -68,15 +68,15 @@ Relevant source sections:
 
 ### Wi-Fi Implementation Facts
 
-| Source Attribute    | Source Value   |
-| ------------------- | -------------- |
-| Component           | Wi-Fi          |
-| Entitlement version | Anchor Wi-Fi   |
-| Entitlement code    | `ENT-WIFI-ANC` |
-| Item ID             | `22010`        |
-| Posting code        | `POST-WIFI`    |
-| Usage rule          | `1 device`     |
-| Guest               | Both           |
+| Source Attribute    | Source Value    |
+| ------------------- | --------------- |
+| Component           | Wi-Fi           |
+| Entitlement version | Anchor Standard |
+| Entitlement code    | `ENT-WIFI-ANC`  |
+| Item ID             | `31010`         |
+| Posting code        | `POST-WIFI-ANC` |
+| Usage rule          | `1 device`      |
+| Guest               | All             |
 
 ### Wi-Fi Component Financial Facts
 
@@ -84,8 +84,8 @@ For the Anchor Pre-Cruise package variant:
 
 | Source Attribute               |  Source Value |
 | ------------------------------ | ------------: |
-| Wi-Fi selling-price allocation | `$10` per day |
-| Wi-Fi cost allocation          |  `$4` per day |
+| Wi-Fi selling-price allocation | `$18` per day |
+| Wi-Fi cost allocation          |  `$7` per day |
 
 The Technology / Finance source defines these financial values at the **Package Offering + Wi-Fi Component** level.
 
@@ -115,7 +115,8 @@ Package Offering
 Package: Anchor
 Offering: Anchor Pre-Cruise
 Package Code: PKG-ANC-PC
-Purchase Channel: CH-PC
+Purchase Channel: Pre-cruise
+Channel Code: CH-PC
 Selling Price: $60/day
 Effective Date: 1 May 2026
 ```
@@ -141,7 +142,7 @@ Conceptually:
 ```text
 Wi-Fi Package Component
         └── Anchor Wi-Fi
-            Applies to Adult and Minor
+            Applies to All guest classifications
 ```
 
 ---
@@ -154,7 +155,6 @@ The logical business benefit is represented once.
 Entitlement Definition
 Name: Wi-Fi
 Category: Connectivity
-Guest Classification: Both
 ```
 
 The Entitlement Definition answers:
@@ -172,10 +172,10 @@ The approved Anchor-specific Wi-Fi configuration is represented as one Entitleme
 ```text
 Entitlement Instance
 Entitlement: Wi-Fi
-Package Context: Anchor
-Entitlement Version: Anchor Wi-Fi
-Concurrent Device Limit: 1
-Guest Type: Both
+Package Component: Anchor Wi-Fi
+Entitlement Version: Anchor Standard
+Device Limit: 1
+Guest Classification: All
 Effective Date: 1 May 2026
 ```
 
@@ -183,7 +183,7 @@ The Entitlement Instance answers:
 
 > Which approved configured form of the Wi-Fi entitlement applies?
 
-The same instance may apply to both Adult and Minor guests when no source rule requires a guest-specific variation.
+The same instance may apply to all guests when no source rule requires a guest-specific variation.
 
 ---
 
@@ -195,27 +195,11 @@ The Anchor Pre-Cruise Wi-Fi financial allocation is represented once.
 Component Allocation
 Package Offering: Anchor Pre-Cruise
 Package Component: Wi-Fi
-Selling-Price Allocation: $10/day
-Cost Allocation: $4/day
+Selling-Price Allocation: $18/day
+Cost Allocation: $7/day
 ```
 
 No Adult or Minor duplicate allocation is required.
-
-The relationship is:
-
-```text
-Anchor Pre-Cruise
-        │
-        ↓
-Wi-Fi Package Component
-        │
-        ├── Component Allocation
-        │   $10 selling allocation / day
-        │   $4 cost allocation / day
-        │
-        └── Wi-Fi Entitlement
-            Applies to Adult and Minor
-```
 
 ---
 
@@ -240,11 +224,11 @@ The source provides one technical implementation mapping for Anchor Wi-Fi:
 
 ```text
 Entitlement Code: ENT-WIFI-ANC
-Item ID: 22010
-Posting Code: POST-WIFI
+Item ID: 31010
+Posting Code: POST-WIFI-ANC
 ```
 
-Because the source identifies `Guest = Both`, the same technical expectation applies to both Adult and Minor guests.
+Because the source identifies `Guest = All`, the same technical expectation applies to all guests.
 
 The model should therefore represent one System Expectation rather than duplicating identical Adult and Minor mappings.
 
@@ -257,10 +241,12 @@ Until a source identifies the target application, these values remain authoritat
 The Wi-Fi entitlement applies under the following explicitly supported conditions:
 
 ```text
-Package: Anchor
-Purchase Channel: Pre-Cruise
-Guest Type: Both
+Package Component: Anchor Wi-Fi
+Guest Classification: All
 Effective From: 1 May 2026
+Commercial / Allocation Context
+Package Offering: Anchor Pre-Cruise
+Purchase Channel: Pre-Cruise
 ```
 
 Other applicability dimensions remain unspecified unless supported by an authoritative source:
@@ -284,7 +270,7 @@ Conceptually:
 Anchor Wi-Fi business benefit
   → HC-PROD-PKG-001, Anchor Wi-Fi benefit
 
-One-device concurrent rule
+One-device rule
   → HC-PROD-PKG-001, Anchor Wi-Fi benefit
   → HC-IMP-MAP-001, Section 2A
 
@@ -301,7 +287,7 @@ Component Allocation — Cost
   → HC-IMP-MAP-001, Section 4
 ```
 
-The machine-readable Source Reference structure will be defined later in the structured-output contract.
+The machine-readable Source Reference structure is defined by baseline-proposal.schema.json.
 
 ---
 
@@ -311,50 +297,50 @@ The machine-readable Source Reference structure will be defined later in the str
 Package Definition
 Anchor
     │
-    └── Package Offering
-        Anchor Pre-Cruise
-        PKG-ANC-PC / CH-PC / $60 per day
-             │
-             └── Package Component
-                 Wi-Fi
+    ├── Package Offering
+    │   Anchor Pre-Cruise
+    │   PKG-ANC-PC / CH-PC / $60 per day
+    │       │
+    │       └── Component Allocation
+    │           Wi-Fi
+    │           $18 selling allocation / day
+    │           $7 cost allocation / day
+    │
+    └── Package Component
+        Wi-Fi
+            │
+            └── Entitlement Definition
+                Wi-Fi
                     │
-                    ├── Component Allocation
-                    │   $10 selling allocation / day
-                    │   $4 cost allocation / day
-                    │
-                    └── Entitlement Definition
-                        Wi-Fi
-                        Guest: Both
-                             │
-                             └── Entitlement Instance
-                                 Anchor Wi-Fi
-                                 1 concurrent device
-                                 Guest: Both
-                                      │
-                                      └── System Expectation candidate
-                                          ENT-WIFI-ANC
-                                          Item 22010
-                                          POST-WIFI
-                                          Target system unresolved
+                    └── Entitlement Instance
+                        Anchor Standard
+                        1 device
+                        Guest Classification: All
+                            │
+                            └── System Expectation candidate
+                                ENT-WIFI-ANC
+                                Item 31010
+                                POST-WIFI-ANC
+                                Target system unresolved
 ```
 
 ---
 
 ## Comparison with Beverage Examples
 
-| Model Element                  | Adult Beverage             | Minor Beverage             | Wi-Fi                   |
-| ------------------------------ | -------------------------- | -------------------------- | ----------------------- |
-| Package Definition             | Anchor                     | Anchor                     | Anchor                  |
-| Package Offering               | Anchor Pre-Cruise          | Anchor Pre-Cruise          | Anchor Pre-Cruise       |
-| Package Component              | Beverage                   | Beverage                   | Wi-Fi                   |
-| Entitlement Definition         | Adult Beverage             | Zero Alcohol Beverage      | Wi-Fi                   |
-| Guest applicability            | Adult                      | Minor                      | Both                    |
-| Separate entitlement required? | Yes                        | Yes                        | No guest-specific split |
-| Selling allocation             | Shared Beverage allocation | Shared Beverage allocation | $10/day                 |
-| Cost allocation                | Shared Beverage allocation | Shared Beverage allocation | $4/day                  |
-| Entitlement code               | Adult-specific             | Minor-specific             | Shared                  |
-| Item ID                        | Adult-specific             | Minor-specific             | Shared                  |
-| Posting code                   | Shared within Beverage     | Shared within Beverage     | `POST-WIFI`             |
+| Model Element                  | Standard Beverage          | Zero Alcohol Beverage (Minor) | Wi-Fi                   |
+| ------------------------------ | -------------------------- | ----------------------------- | ----------------------- |
+| Package Definition             | Anchor                     | Anchor                        | Anchor                  |
+| Package Offering               | Anchor Pre-Cruise          | Anchor Pre-Cruise             | Anchor Pre-Cruise       |
+| Package Component              | Beverage                   | Beverage                      | Wi-Fi                   |
+| Entitlement Definition         | Standard Beverage          | Zero Alcohol Beverage         | Wi-Fi                   |
+| Guest applicability            | Adult                      | Minor                         | All                     |
+| Separate entitlement required? | Yes                        | Yes                           | No guest-specific split |
+| Selling allocation             | Shared Beverage allocation | Shared Beverage allocation    | $18/day                 |
+| Cost allocation                | Shared Beverage allocation | Shared Beverage allocation    | $7/day                  |
+| Entitlement code               | Adult-specific             | Minor-specific                | Shared                  |
+| Item ID                        | Adult-specific             | Minor-specific                | Shared                  |
+| Posting code                   | Shared within Beverage     | Shared within Beverage        | `POST-WIFI-ANC`         |
 
 This comparison demonstrates that the model should create separate entitlement paths only when the source establishes a meaningful difference.
 
@@ -362,23 +348,21 @@ This comparison demonstrates that the model should create separate entitlement p
 
 ## Model Findings
 
-### 1. Guest type should not automatically create separate entitlement entities
+### 1. Guest classification should not automatically create separate entitlement entities
 
-The model supports guest type as an applicability dimension, but guest classification alone does not require separate Entitlement Definitions or Entitlement Instances.
+The model supports guest classification as an applicability dimension, but guest classification alone does not require separate Entitlement Definitions or Entitlement Instances.
 
-Where the source states that the same benefit applies to both guest types, one shared entitlement representation is sufficient.
+Where the source states that the same benefit applies to all guest classifications, one shared entitlement representation is sufficient.
 
-### 2. Applicability can explicitly represent `Both`
+### 2. Applicability can explicitly represent `All`
 
 The Wi-Fi example confirms that applicability should support a shared guest scope rather than requiring duplicated Adult and Minor records.
 
 Conceptually:
 
-```text
-Guest Type: Both
+```json
+"guestClassifications": ["all"]
 ```
-
-or an equivalent representation in the future structured schema.
 
 ### 3. One Package Component can resolve to one shared entitlement
 
@@ -393,7 +377,7 @@ This contrasts with Beverage:
 
 ```text
 Beverage Package Component
-        ├── Adult Beverage
+        ├── Standard Beverage
         └── Zero Alcohol Beverage
 ```
 
@@ -401,13 +385,13 @@ The model therefore supports both one-to-one and one-to-many Package Component t
 
 ### 4. Financial allocation remains independent from guest classification
 
-The `$10/day` selling-price allocation and `$4/day` cost allocation belong to the Anchor Pre-Cruise Wi-Fi component.
+The `$18/day` selling-price allocation and `$7/day` cost allocation belong to the Anchor Pre-Cruise Wi-Fi component.
 
 No guest-specific duplication is required.
 
 ### 5. Technical mappings should also avoid unnecessary duplication
 
-Because the same Wi-Fi entitlement code, item ID, and posting code apply to both guest types, the System Expectation should be represented once unless another applicability dimension requires a distinct mapping.
+Because the same Wi-Fi entitlement code, item ID, and posting code apply to all guest classifications, the System Expectation should be represented once unless another applicability dimension requires a distinct mapping.
 
 ### 6. The current model passes this representative case
 
